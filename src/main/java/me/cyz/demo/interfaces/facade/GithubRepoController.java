@@ -20,13 +20,10 @@ public class GithubRepoController {
     @GetMapping("/repositories/{owner}/{repository-name}")
     public ResponseEntity<GithubRepoDetailDto> getGithubRepositoryDetail(@PathVariable("owner") String owner,
                                                                          @PathVariable("repository-name") String repositoryName,
-                                                                         @RequestParam(value = "use-cache", required = false, defaultValue = "true") boolean useCache) {
+                                                                         @RequestParam(value = "use_cache", required = false, defaultValue = "true") boolean useCache) {
         // validate params
         if (StringUtils.isAnyBlank(owner, repositoryName)) {
             throw new IllegalArgumentException("owner and repository name cannot be blank");
-        }
-        if (owner.contains("/") || repositoryName.contains("/")) {
-            throw new IllegalArgumentException("owner and repository name may not contain '/'");
         }
 
         // get and respond

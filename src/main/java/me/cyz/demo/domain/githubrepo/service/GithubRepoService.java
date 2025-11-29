@@ -10,6 +10,7 @@ import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
 import org.apache.hc.client5.http.impl.classic.HttpClients;
 import org.apache.hc.core5.http.*;
 import org.apache.hc.core5.http.io.entity.EntityUtils;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
@@ -20,9 +21,12 @@ import java.io.IOException;
 public class GithubRepoService {
     private final ObjectMapper objectMapper;
 
+    @Value("${github.api.host:https://api.github.com}")
+    private String host;
+
     public GithubRepo getGithubRepo(String owner, String repo) {
         try (CloseableHttpClient httpClient = HttpClients.createDefault()) {
-            HttpGet httpGet = new HttpGet("https://api.github.com/repos/" + owner + "/" + repo);
+            HttpGet httpGet = new HttpGet(host + "/repos/" + owner + "/" + repo);
             httpGet.addHeader(HttpHeaders.ACCEPT, ContentType.APPLICATION_JSON.getMimeType());
 
             return httpClient.execute(httpGet, this::handleResponse);
@@ -50,7 +54,7 @@ public class GithubRepoService {
             return githubRepo;
         }
 
-        log.warn("Get github repo error, status code: {}", status);
+        log.warn("Get github repo failed, status code: {}", status);
         return null;
     }
 }
